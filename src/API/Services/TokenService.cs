@@ -1,5 +1,4 @@
-﻿using API.Helpers;
-using Dominio.Entities;
+﻿using Dominio.Entities;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
@@ -9,10 +8,16 @@ namespace API.Services
 {
     public class TokenService
     {
+        private readonly IConfiguration configuration;
+        public TokenService(IConfiguration configuration)
+        {
+            this.configuration = configuration;
+        }
+
         public string GenerateToken(User user)
         {
             var tokenHandler = new JwtSecurityTokenHandler();
-            var key = Encoding.ASCII.GetBytes(AccountConstants.SecretKey);
+            var key = Encoding.UTF8.GetBytes(configuration["Jwt:SecretKey"]!);
             var tokenDescriptor = new SecurityTokenDescriptor
             {
                 Subject = new ClaimsIdentity(new Claim[]

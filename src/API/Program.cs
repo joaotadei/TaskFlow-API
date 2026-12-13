@@ -1,4 +1,3 @@
-using API.Helpers;
 using API.Services;
 using Infra.Data.Context;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -19,7 +18,11 @@ builder.Services.AddScoped<TokenService>();
 builder.Services.AddScoped<UserService>();
 builder.Services.AddScoped<ToDoItemService>();
 
-var key = Encoding.ASCII.GetBytes(AccountConstants.SecretKey);
+var secretKey = builder.Configuration["Jwt:SecretKey"];
+if (string.IsNullOrWhiteSpace(secretKey) || secretKey.Length < 32)
+    throw new InvalidOperationException("Configure 'Jwt:SecretKey' com pelo menos 32 caracteres (variável JWT_SECRET_KEY no .env ou user-secrets).");
+
+var key = Encoding.UTF8.GetBytes(secretKey);
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
@@ -73,6 +76,12 @@ builder.Services.AddSwaggerGen(options =>
 });
 
 var app = builder.Build();
+
+if (app.Configuration.GetValue<bool>("Database:ApplyMigrations"))
+{
+    using var scope = app.Services.CreateScope();
+    scope.ServiceProvider.GetRequiredService<DbTaskFlow>().Database.Migrate();
+}
 
 if (app.Environment.IsDevelopment())
 {
