@@ -43,10 +43,10 @@ builder.Services.AddSwaggerGen(options =>
     {
         Title = "ToDo API",
         Version = "v1.0",
-        Description = "Exemplo de API criada com ASP.NET 6 para registros de itens a fazer",
+        Description = "Exemplo de API criada com ASP.NET 8 para registros de itens a fazer",
         Contact = new OpenApiContact
         {
-            Name = "João Vitor Tadei",
+            Name = "Joao Vitor M Tadei",
             Url = new Uri("https://github.com/joaotadei")
         }
     });
@@ -60,7 +60,7 @@ builder.Services.AddSwaggerGen(options =>
         Name = "Bearer",
         BearerFormat = "JWT",
         Scheme = "bearer",
-        Description = "Insira seu token de autorização gerado no login.",
+        Description = "Insira seu token de autorizacao gerado no login.",
         In = ParameterLocation.Header,
         Type = SecuritySchemeType.Http
     };
