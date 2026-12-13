@@ -5,7 +5,7 @@ using Infra.Data.Context;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using X.PagedList;
+using X.PagedList.EF;
 
 namespace API.Controllers
 {
@@ -182,11 +182,11 @@ namespace API.Controllers
         {
             try
             {
-                pageNumber = (pageNumber ?? 1);
+                var page = pageNumber ?? 1;
 
                 var todoItems = await db.ToDoItems
                     .Include(x => x.User)
-                    .ToPagedListAsync(pageNumber, 5);
+                    .ToPagedListAsync(page, 5);
 
                 return Ok(todoItems.Select(item => new ToDoItemDto(item)).ToList());
             }

@@ -4,7 +4,7 @@ using Infra.Data.Context;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
-using Microsoft.OpenApi.Models;
+using Microsoft.OpenApi;
 using Newtonsoft.Json;
 using System.Reflection;
 using System.Text;
@@ -43,7 +43,7 @@ builder.Services.AddSwaggerGen(options =>
     {
         Title = "ToDo API",
         Version = "v1.0",
-        Description = "Exemplo de API criada com ASP.NET 8 para registros de itens a fazer",
+        Description = "Exemplo de API criada com ASP.NET 10 para registros de itens a fazer",
         Contact = new OpenApiContact
         {
             Name = "Joao Vitor M Tadei",
@@ -66,17 +66,9 @@ builder.Services.AddSwaggerGen(options =>
     };
     options.AddSecurityDefinition("jwt_auth", securityDefinition);
 
-    var securityScheme = new OpenApiSecurityScheme
+    options.AddSecurityRequirement(document => new OpenApiSecurityRequirement
     {
-        Reference = new OpenApiReference
-        {
-            Id = "jwt_auth",
-            Type = ReferenceType.SecurityScheme
-        }
-    };
-    options.AddSecurityRequirement(new OpenApiSecurityRequirement
-    {
-        { securityScheme, new string[] { } }
+        [new OpenApiSecuritySchemeReference("jwt_auth", document)] = []
     });
 });
 
