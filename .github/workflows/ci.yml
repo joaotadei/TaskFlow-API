@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    name: Build, testes e pacotes vulneráveis
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Restore
+        run: dotnet restore ToDo.sln
+
+      - name: Build
+        run: dotnet build ToDo.sln --no-restore --configuration Release
+
+      - name: Testes
+        run: dotnet test ToDo.sln --no-build --configuration Release
+
+      - name: Pacotes vulneráveis
+        run: |
+          dotnet list ToDo.sln package --vulnerable --include-transitive
+          count=$(dotnet list ToDo.sln package --vulnerable --include-transitive --format json \
+            | jq '[.projects[].frameworks[]? | (.topLevelPackages[]?, .transitivePackages[]?) | select(.vulnerabilities)] | length')
+          if [ "$count" -ne 0 ]; then
+            echo "::error::$count pacote(s) NuGet com vulnerabilidades conhecidas."
+            exit 1
+          fi

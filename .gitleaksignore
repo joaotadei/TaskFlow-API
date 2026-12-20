@@ -1,0 +1,4 @@
+# Chave de assinatura JWT que ficou fixa no código e foi publicada no GitHub.
+# Considerada comprometida e substituída: hoje a chave vem de Jwt:SecretKey (.env / user-secrets)
+# e tokens assinados com a chave antiga são rejeitados.
+6579f5d35d265c28c379d9ebedb106016b982c78:src/API/Helpers/AccountHelper.cs:generic-api-key:7

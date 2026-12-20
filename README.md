@@ -1,5 +1,9 @@
 # TaskFlow API
 
+[![CI](https://github.com/joaotadei/TaskFlow-API/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/joaotadei/TaskFlow-API/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/joaotadei/TaskFlow-API/actions/workflows/codeql.yml/badge.svg?branch=master)](https://github.com/joaotadei/TaskFlow-API/actions/workflows/codeql.yml)
+[![Secret scanning](https://github.com/joaotadei/TaskFlow-API/actions/workflows/secret-scanning.yml/badge.svg?branch=master)](https://github.com/joaotadei/TaskFlow-API/actions/workflows/secret-scanning.yml)
+
 API REST para gerenciamento de tarefas (itens a fazer), com autenticação JWT e controle de acesso por perfil (usuário comum e administrador).
 
 O projeto está em transição para o **secure-dotnet-api**: uma revisão de segurança do TaskFlow original, guiada pelo [OWASP API Security Top 10](https://owasp.org/API-Security/editions/2023/en/0x11-t10/). Cada achado do código original vira um controle, um arquivo onde ele está implementado e um teste que prova que funciona. A seção [Segurança: antes e depois](#segurança-antes-e-depois) mostra o andamento.
@@ -32,6 +36,7 @@ Na inicialização, a API lê os segredos da configuração (`.env` no Docker, u
 - Swagger (Swashbuckle)
 - xUnit
 - Docker / Docker Compose
+- GitHub Actions, CodeQL, Dependabot e Gitleaks
 
 ## Como executar com Docker (recomendado)
 
@@ -138,6 +143,10 @@ Achados da revisão do código original do TaskFlow e o controle aplicado a cada
 | Chave de assinatura do JWT fixa no código e publicada no GitHub | API8 | Chave lida da configuração (`Jwt:SecretKey`); a API não sobe sem uma chave de 32 caracteres ou mais; a chave antiga foi considerada comprometida e substituída | [`Program.cs`](src/API/Program.cs), [`TokenService.cs`](src/API/Services/TokenService.cs) |
 | Connection string com senha no `appsettings.Staging.json` | API8 | Senhas só no `.env` (fora do git) ou em user-secrets; [`.env.example`](.env.example) como modelo | [`docker-compose.yml`](docker-compose.yml), [`.gitignore`](.gitignore) |
 | `DocumentationFile` com caminho absoluto de outra máquina | — | `GenerateDocumentationFile` | [`API.csproj`](src/API/API.csproj) |
+| Sem CI: build e testes só rodavam na máquina de quem desenvolve | — | GitHub Actions em todo push e PR, com permissões mínimas (`contents: read`) e actions fixadas por SHA; SDK fixado no `global.json` | [`ci.yml`](.github/workflows/ci.yml), [`global.json`](global.json) |
+| Pacotes vulneráveis só eram descobertos manualmente | API8 | O CI falha se houver pacote NuGet vulnerável, direto ou transitivo; Dependabot semanal para NuGet, SDK, actions e imagens Docker; dependency review bloqueia PRs que adicionam dependências vulneráveis | [`ci.yml`](.github/workflows/ci.yml), [`dependabot.yml`](.github/dependabot.yml), [`dependency-review.yml`](.github/workflows/dependency-review.yml) |
+| Nenhuma análise estática de segurança | — | CodeQL com as consultas `security-extended` para C# e para os próprios workflows, em todo push, PR e semanalmente | [`codeql.yml`](.github/workflows/codeql.yml) |
+| Chave JWT no histórico do git, sem nada que impedisse um novo vazamento | API8 | Gitleaks em todo push e PR, varrendo o histórico inteiro; o único achado (a chave antiga, já substituída) fica documentado no `.gitleaksignore` | [`secret-scanning.yml`](.github/workflows/secret-scanning.yml), [`.gitleaksignore`](.gitleaksignore) |
 
 ### Próximos passos
 
@@ -154,7 +163,7 @@ Achados da revisão do código original do TaskFlow e o controle aplicado a cada
 | Swagger exposto em todos os ambientes | API9 | Swagger só em Development |
 | Entrada validada só com `[Required]`; data de vencimento aceita o passado | API4 · API8 | FluentValidation em todos os DTOs de entrada |
 | Sem testes de autorização nem de segurança | API1 · API5 | Testes de integração para BOLA/IDOR, 401, 403 e 429 |
-| Sem CI nem análise automática | — | GitHub Actions com build, testes, CodeQL, Dependabot e OWASP ZAP |
+| Sem teste dinâmico da API rodando | — | OWASP ZAP no CI, escaneando a partir do OpenAPI |
 
 ## Testes
 
