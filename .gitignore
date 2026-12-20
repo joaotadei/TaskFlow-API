@@ -344,7 +344,6 @@ healthchecksdb
 .vscode
 secrets.json
 appsettings.json
-global.json
 appsettings.Development.json
 API/appsettings.Development.json
 /App/wwwroot/images/editor
